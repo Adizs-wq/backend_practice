@@ -1,6 +1,7 @@
 from typing import Optional
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
+from pydantic.config import ConfigDict
 
 
 class TaskBase(BaseModel):
@@ -17,7 +18,7 @@ class TaskBase(BaseModel):
     )
     is_done: bool = False
 
-    @validator("title")
+    @field_validator("title")
     def title_must_not_be_only_spaces(cls, value: str) -> str:
         cleaned = value.strip()
         if not cleaned:
@@ -43,7 +44,7 @@ class TaskUpdate(BaseModel):
     )
     is_done: Optional[bool] = None
 
-    @validator("title")
+    @field_validator("title")
     def title_must_not_be_only_spaces(cls, value: Optional[str]) -> Optional[str]:
         if value is None:
             return value
@@ -56,5 +57,4 @@ class TaskUpdate(BaseModel):
 class Task(TaskBase):
     id: int
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
